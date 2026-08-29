@@ -1,0 +1,6 @@
+{
+  "name": "حسابیار | دستیار هوشمند صوتی و حسابداری شخصی",
+  "description": "اپلیکیشن حسابداری شخصی و مدیریت مالی با ثبت صوتی هوشمند هزینه، تحلیل با هوش مصنوعی و گزارش‌گیری پیشرفته",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

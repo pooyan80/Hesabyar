@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "transactions": {
+      "title": "Transactions",
+      "description": "User income, expense, transfer, debt payments, and financial transactions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "amount": { "type": "number", "description": "Transaction amount in Toman" },
+        "currency": { "type": "string", "description": "Currency unit (تومان)" },
+        "type": { "type": "string", "enum": ["expense", "income", "transfer", "debt_payment", "debt_receivable"], "description": "Type of transaction" },
+        "bankId": { "type": "string", "description": "Source bank account ID" },
+        "bankName": { "type": "string", "description": "Source bank account display name" },
+        "toBankId": { "type": "string", "description": "Destination bank ID for transfers" },
+        "toBankName": { "type": "string", "description": "Destination bank name for transfers" },
+        "debtId": { "type": "string", "description": "Associated debt/receivable ID" },
+        "personName": { "type": "string", "description": "Person name for debt/receivable" },
+        "categoryId": { "type": "string", "description": "Category ID" },
+        "categoryName": { "type": "string", "description": "Category name" },
+        "description": { "type": "string", "description": "Transaction description" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Associated tags and projects" },
+        "project": { "type": "string", "description": "Associated project name" },
+        "merchant": { "type": "string", "description": "Merchant or payee" },
+        "paymentType": { "type": "string", "description": "Payment method or type" },
+        "date": { "type": "string", "description": "Transaction date ISO string" },
+        "createdAt": { "type": "string", "description": "Creation timestamp ISO string" },
+        "updatedAt": { "type": "string", "description": "Update timestamp ISO string" },
+        "source": { "type": "string", "description": "Source: voice, manual, or smart_query" },
+        "voiceTranscript": { "type": "string", "description": "Raw spoken transcript from voice recognition" },
+        "aiConfidence": { "type": "number", "description": "AI parsing confidence score" }
+      },
+      "required": ["amount", "type", "description"]
+    },
+    "banks": {
+      "title": "Banks",
+      "description": "User bank accounts, initial balances, and computed balances",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "name": { "type": "string", "description": "Bank name" },
+        "code": { "type": "string", "description": "Bank code identifier" },
+        "initialBalance": { "type": "number", "description": "Audit-friendly initial balance in Toman" },
+        "balance": { "type": "number", "description": "Current calculated balance in Toman" },
+        "accountNumber": { "type": "string", "description": "Masked account/card number" },
+        "cardColor": { "type": "string", "description": "Card gradient or color class" },
+        "accentColor": { "type": "string", "description": "Hex accent color" },
+        "isDefault": { "type": "boolean", "description": "Whether this is default bank" }
+      },
+      "required": ["name"]
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "Expense and income categories",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "name": { "type": "string", "description": "Category name" },
+        "icon": { "type": "string", "description": "Lucide icon name" },
+        "color": { "type": "string", "description": "Hex color" },
+        "bgLight": { "type": "string", "description": "Background color" },
+        "isCustom": { "type": "boolean", "description": "Whether user created" },
+        "type": { "type": "string", "enum": ["expense", "income"] }
+      },
+      "required": ["name", "type"]
+    },
+    "debts": {
+      "title": "Debts",
+      "description": "Debts payable and receivables from people",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "personName": { "type": "string", "description": "Person name" },
+        "amount": { "type": "number", "description": "Total debt or receivable amount in Toman" },
+        "remainingAmount": { "type": "number", "description": "Remaining unsettled amount" },
+        "paidAmount": { "type": "number", "description": "Amount settled so far" },
+        "type": { "type": "string", "enum": ["payable", "receivable"], "description": "payable = بدهی, receivable = طلب" },
+        "description": { "type": "string", "description": "Debt notes and description" },
+        "date": { "type": "string", "description": "Date created ISO string" },
+        "dueDate": { "type": "string", "description": "Due date ISO string" },
+        "status": { "type": "string", "enum": ["open", "partial", "paid"], "description": "Settlement status" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Update timestamp" }
+      },
+      "required": ["personName", "amount", "type", "status"]
+    },
+    "budgets": {
+      "title": "Budgets",
+      "description": "Monthly and project expense budgets and monitoring thresholds",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "title": { "type": "string", "description": "Budget title (e.g. بودجه خوراک)" },
+        "period": { "type": "string", "enum": ["monthly", "yearly", "project"], "description": "Budget period" },
+        "month": { "type": "string", "description": "Month identifier e.g. 1403-06" },
+        "categoryId": { "type": "string", "description": "Target category ID if category budget" },
+        "categoryName": { "type": "string", "description": "Target category name" },
+        "project": { "type": "string", "description": "Target project name if project budget" },
+        "amount": { "type": "number", "description": "Budget ceiling limit in Toman" },
+        "alertThreshold": { "type": "number", "description": "Threshold percentage for warning (e.g. 80)" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Update timestamp" }
+      },
+      "required": ["title", "amount"]
+    },
+    "recurringTransactions": {
+      "title": "RecurringTransactions",
+      "description": "Recurring expense rules and templates (rent, bills, subscriptions)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "title": { "type": "string", "description": "Recurring title (e.g. اجاره دفتر)" },
+        "amount": { "type": "number", "description": "Amount in Toman" },
+        "type": { "type": "string", "enum": ["expense", "income"] },
+        "categoryId": { "type": "string", "description": "Category ID" },
+        "categoryName": { "type": "string", "description": "Category name" },
+        "bankId": { "type": "string", "description": "Bank ID" },
+        "bankName": { "type": "string", "description": "Bank name" },
+        "frequency": { "type": "string", "enum": ["monthly", "weekly", "yearly"] },
+        "dayOfMonth": { "type": "number", "description": "Day of month (1-31)" },
+        "isActive": { "type": "boolean", "description": "Whether active" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["title", "amount", "type"]
+    },
+    "alerts": {
+      "title": "Alerts",
+      "description": "Financial alerts and warnings generated from real data",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "title": { "type": "string", "description": "Alert title" },
+        "message": { "type": "string", "description": "Alert message" },
+        "type": { "type": "string", "enum": ["warning", "danger", "info", "success"] },
+        "category": { "type": "string", "description": "Alert category: budget, debt, balance, anomaly" },
+        "date": { "type": "string", "description": "Date ISO string" },
+        "isRead": { "type": "boolean", "description": "Read status" }
+      },
+      "required": ["title", "message", "type"]
+    },
+    "auditLogs": {
+      "title": "AuditLogs",
+      "description": "Immutable audit trail of financial and entity operations (Create, Update, Delete, Restore, Import)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User identifier" },
+        "entityType": { "type": "string", "enum": ["transaction", "bank", "debt", "budget", "recurring", "category", "tag", "system"] },
+        "entityId": { "type": "string", "description": "Target entity ID" },
+        "action": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE", "RESTORE", "IMPORT", "RESET"] },
+        "title": { "type": "string", "description": "Human readable summary" },
+        "details": { "type": "string", "description": "Optional details" },
+        "previousData": { "type": "object", "description": "Snapshot before change" },
+        "newData": { "type": "object", "description": "Snapshot after change" },
+        "timestamp": { "type": "string", "description": "ISO timestamp" },
+        "clientInfo": { "type": "string", "description": "Client runtime/source" }
+      },
+      "required": ["entityType", "entityId", "action", "title", "timestamp"]
+    },
+    "feedbacks": {
+      "title": "Feedbacks",
+      "description": "User beta feedback and bug reports without sensitive financial data",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["bug", "feature", "general"] },
+        "title": { "type": "string", "description": "Report title" },
+        "message": { "type": "string", "description": "Report body" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "currentPage": { "type": "string", "description": "Page where feedback was created" },
+        "appVersion": { "type": "string", "description": "App version string" },
+        "timestamp": { "type": "string", "description": "ISO timestamp" },
+        "contactInfo": { "type": "string", "description": "Optional contact info" },
+        "status": { "type": "string", "description": "Feedback triage status" }
+      },
+      "required": ["type", "message", "timestamp"]
+    }
+  },
+  "firestoreRules": "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /transactions/{id} { allow read, write: if true; }\n    match /banks/{id} { allow read, write: if true; }\n    match /categories/{id} { allow read, write: if true; }\n    match /tags/{id} { allow read, write: if true; }\n    match /debts/{id} { allow read, write: if true; }\n    match /budgets/{id} { allow read, write: if true; }\n    match /recurringTransactions/{id} { allow read, write: if true; }\n    match /alerts/{id} { allow read, write: if true; }\n    match /auditLogs/{id} { allow read, write: if true; }\n    match /feedbacks/{id} { allow read, write: if true; }\n  }\n}"
+}
